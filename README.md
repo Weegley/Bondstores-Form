@@ -59,6 +59,8 @@
 </details>
 <!-- workbook:end -->
 
+---
+
 ### Macro-enabled Excel workbook for maintaining a ship’s bond store account.
 
 The workbook is designed to track monthly bond store stock, crew purchases, representative issues, closing stock, stock value, and currency conversion. It combines formula-based calculations with VBA automation for routine monthly operations.
