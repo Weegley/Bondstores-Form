@@ -1,4 +1,5 @@
 # Bond Store Excel Workbook
+[Changelog](CHANGELOG.md) (Last update 14/12/2026)
 
 Macro-enabled Excel workbook for maintaining a ship’s bond store account.
 
