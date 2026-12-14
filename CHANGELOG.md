@@ -1,4 +1,9 @@
-### 14/12/2026
+# Changelog
+
+<!-- workbook:1551feabbb6365141f2a14868174987d993b275c -->
+## 14/12/2026 — Big Rework
+
+[Commit 1551fea](https://github.com/Weegley/Bondstores-Form/commit/1551feabbb6365141f2a14868174987d993b275c)
 
 ## What's New
 
@@ -50,9 +55,16 @@
 - Optimized conditional formatting rules.
 - Improved overall performance, maintainability and reliability.
 
-#### 14/12/2026
-- Updated price list to also show/hide rows by buttons in main working file
- 
-#### 06/06/2026
-### Fixed decimal separator correction behaviour
+<!-- workbook:64079129c3ab9aa9c7daee172939b131b5767653 -->
+## 14/12/2026 — Update Price List
+
+[Commit 6407912](https://github.com/Weegley/Bondstores-Form/commit/64079129c3ab9aa9c7daee172939b131b5767653)
+
+Updated price list to also show/hide rows by buttons in main working file
+
+<!-- workbook:5ccda766ce870d80b1c8f74a51538ef6cedb1b5f -->
+## 06/06/2026 — Fixed decimal separator correction behaviour
+
+[Commit 5ccda76](https://github.com/Weegley/Bondstores-Form/commit/5ccda766ce870d80b1c8f74a51538ef6cedb1b5f)
+
 - Now cells should remain Digital instead of Text after correcting decimal separator symbol

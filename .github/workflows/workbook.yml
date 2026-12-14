@@ -1,0 +1,84 @@
+name: Update workbook changelog
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Bond Stores form blank.xlsm'
+      - '.github/workflows/workbook.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: workbook-docs
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Collect workbook updates
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          from pathlib import Path
+
+          def git(*args):
+              return subprocess.check_output(['git', *args], text=True).strip()
+
+          book = 'Bond Stores form blank.xlsm'
+          initial = '7362ee7aa1b9f59b39a9b23c191022b948455087'
+          commits = git('log', '--format=%H', '--diff-filter=AM', initial+'..HEAD', '--', book).splitlines()
+          if not commits:
+              raise SystemExit('No workbook updates found')
+
+          def entry(sha):
+              date, message = git('show', '-s', '--date=format:%d/%m/%Y', '--format=%cd%n%B', sha).split('\n', 1)
+              title, _, body = message.partition('\n')
+              return date, title, body.strip()
+
+          base = 'https://github.com/Weegley/Bondstores-Form/commit/'
+          history = Path('CHANGELOG.md')
+          log = history.read_text(encoding='utf-8')
+          header = '# Changelog\n\n'
+          if log.startswith(header):
+              log = log[len(header):]
+          for sha in reversed(commits):
+              marker = f'<!-- workbook:{sha} -->'
+              if marker in log:
+                  continue
+              date, title, body = entry(sha)
+              block = f'{marker}\n## {date} — {title}\n\n[Commit {sha[:7]}]({base}{sha})'
+              if body:
+                  block += '\n\n' + body
+              log = block + '\n\n' + log
+          history.write_text(header + log.rstrip() + '\n', encoding='utf-8')
+
+          readme = Path('README.md')
+          text = readme.read_text(encoding='utf-8')
+          start, end = '<!-- workbook:start -->', '<!-- workbook:end -->'
+          if text.count(start) != 1 or text.count(end) != 1:
+              raise SystemExit('Expected one workbook section in README.md')
+          before, rest = text.split(start)
+          _, after = rest.split(end)
+          sha = commits[0]
+          date, title, body = entry(sha)
+          latest = f'**Last update {date}** · [{title}]({base}{sha}) · [Full changelog](CHANGELOG.md)'
+          if body:
+              latest += f'\n\n<details>\n<summary>Show changes</summary>\n\n{body}\n\n</details>'
+          readme.write_text(before + start + '\n' + latest + '\n' + end + after, encoding='utf-8')
+          PY
+      - name: Publish documentation changes
+        run: |
+          git add -- README.md CHANGELOG.md
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update workbook changelog and README"
+          git push origin HEAD:main
